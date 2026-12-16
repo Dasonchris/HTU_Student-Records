@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTU Student Portal</title>
+
+  <!-- External CSS only (no inline styles). Order matters: tokens first. -->
+  <link rel="stylesheet" href="tokens.css">      <!-- Bonsi Harry -->
+  <link rel="stylesheet" href="layout.css">      <!-- John Torkpo -->
+  <link rel="stylesheet" href="components.css">  <!-- Natlie Mawuli Bissi -->
+</head>
+<body>
+
+  <!-- ========== 1. LOGIN AND REGISTER ========== -->
+  <main id="auth" class="auth">
+
+    <section class="auth-intro">
+      <h1>HTU Student Portal</h1>
+      <p>Sign in to see your transcript, transactions and notifications.</p>
+    </section>
+
+    <section class="auth-panel">
+
+      <!-- Login form -->
+      <form id="login-form" class="auth-card" novalidate>
+        <h2>Sign in</h2>
+        <p id="login-msg" class="msg" role="alert" hidden></p>
+
+        <div class="field">
+          <label for="login-id">Index number / username</label>
+          <input id="login-id" type="text" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </div>
+
+        <div class="field field-check">
+          <input id="login-remember" type="checkbox">
+          <label for="login-remember">Keep me signed in</label>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Sign in</button>
+
+        <p class="switch">
+          First time here?
+          <button type="button" class="link-btn" data-show="register">Create an account</button>
+        </p>
+      </form>
+
+      <!-- Registration form -->
+      <form id="register-form" class="auth-card" novalidate hidden>
+        <h2>Create your account</h2>
+        <p id="register-msg" class="msg" role="alert" hidden></p>
+
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label for="reg-index">HTU index number</label>
+          <input id="reg-index" type="text" maxlength="10" required>
+          <p class="hint">For example 0325080364 or 01223456F.</p>
+          <p id="reg-index-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="reg-email">HTU email</label>
+          <div class="input-group">
+            <input id="reg-email" type="text" autocomplete="email" required>
+            <span class="input-suffix">@htu.edu.gh</span>
+          </div>
+          <p id="reg-email-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="reg-faculty">Faculty</label>
+          <select id="reg-faculty" required>
+            <option value="">Select your faculty</option>
+            <!-- Filled by Borborli Victor's script -->
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reg-programme">Programme</label>
+          <select id="reg-programme" required disabled>
+            <option value="">Select a faculty first</option>
+            <!-- Filled by Borborli Victor's script -->
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" autocomplete="new-password" required>
+          <p class="hint">At least 8 characters, with a letter and a number.</p>
+        </div>
+
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" autocomplete="new-password" required>
+          <p id="reg-confirm-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Create account</button>
+
+        <p class="switch">
+          Already registered?
+          <button type="button" class="link-btn" data-show="login">Sign in</button>
+        </p>
+      </form>
+
+    </section>
+  </main>
+
+
+  <!-- ========== 2. MAIN APP (shown after login) ========== -->
+  <div id="app" class="app" hidden>
+
+    <!-- Top header bar -->
+    <header class="topbar">
+      <button id="menu-toggle" class="menu-toggle" type="button"
+              aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+
+      <strong class="brand">HTU Student Portal</strong>
+      <h1 id="page-title" class="page-title">Dashboard</h1>
+
+      <div class="user-chip">
+        <span id="user-avatar" class="avatar" aria-hidden="true">?</span>
+        <div class="user-meta">
+          <strong id="user-name">Student</strong>
+          <span id="user-index">Index number</span>
+        </div>
+        <span id="user-role" class="role-tag">Student</span>
+      </div>
+
+      <button id="logout-btn" class="btn btn-secondary" type="button">Sign out</button>
+    </header>
+
+    <div class="body">
+
+      <!-- Sidebar navigation -->
+      <nav id="sidebar" class="sidebar" aria-label="Main navigation">
+
+        <ul class="nav-list">
+          <li><button type="button" class="nav-link" data-view="dashboard">Dashboard</button></li>
+          <li><button type="button" class="nav-link" data-view="students">Student Records</button></li>
+          <li><button type="button" class="nav-link" data-view="summary">Academic Summary</button></li>
+        </ul>
+
+        <p class="nav-group">My account</p>
+        <ul class="nav-list">
+          <li><button type="button" class="nav-link" data-view="personal">Personal Details</button></li>
+          <li><button type="button" class="nav-link" data-view="transcript">Transcript</button></li>
+          <li><button type="button" class="nav-link" data-view="transactions">Transactions</button></li>
+          <li>
+            <button type="button" class="nav-link" data-view="notifications">
+              Notifications <span id="notif-badge" class="badge" hidden>0</span>
+            </button>
+          </li>
+        </ul>
+
+        <!-- Admins only (JS removes "hidden") -->
+        <div id="nav-admin" hidden>
+          <p class="nav-group">Administration</p>
+          <ul class="nav-list">
+            <li><button type="button" class="nav-link" data-view="admin">Admin Console</button></li>
+          </ul>
+        </div>
+
+        <p class="nav-group">Preferences</p>
+        <ul class="nav-list">
+          <li>
+            <button id="theme-toggle" type="button" class="nav-link">
+              Theme: <span id="theme-label">Light</span>
+            </button>
+          </li>
+          <li><button type="button" class="nav-link" data-view="help">Help &amp; Support</button></li>
+        </ul>
+      </nav>
+
+      <!-- Dark overlay behind the sidebar on mobile -->
+      <div id="sidebar-scrim" class="scrim" hidden></div>
+
+      <!-- Pages. Only one is shown at a time. -->
+      <main id="content" class="content">
+
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view" data-title="Dashboard">
+          <h2>Dashboard</h2>
+          <p>Welcome back, <span class="js-first-name">student</span>.</p>
+
+          <div class="kpi-strip">
+            <article class="kpi"><h3>Current GPA</h3><p id="kpi-gpa">-</p></article>
+            <article class="kpi"><h3>CGPA</h3><p id="kpi-cgpa">-</p></article>
+            <article class="kpi"><h3>Credits earned</h3><p id="kpi-credits">-</p></article>
+            <article class="kpi"><h3>Standing</h3><p id="kpi-standing">-</p></article>
+          </div>
+
+          <h3>Recent activity</h3>
+          <ul id="recent-activity"></ul>
+        </section>
+
+        <!-- Student Records (Atsra Joy builds the table here) -->
+        <section id="view-students" class="view" data-title="Student Records" hidden>
+          <h2>Student Records</h2>
+        </section>
+
+        <!-- Academic Summary (Kponyo Samuel Mawutor) -->
+        <section id="view-summary" class="view" data-title="Academic Summary" hidden>
+          <h2>Academic Summary</h2>
+        </section>
+
+        <!-- Personal Details -->
+        <section id="view-personal" class="view" data-title="Personal Details" hidden>
+          <h2>Personal Details</h2>
+          <dl class="details-list">
+            <dt>Full name</dt>    <dd id="pd-name"></dd>
+            <dt>Index number</dt> <dd id="pd-index"></dd>
+            <dt>HTU email</dt>    <dd id="pd-email"></dd>
+            <dt>Faculty</dt>      <dd id="pd-faculty"></dd>
+            <dt>Programme</dt>    <dd id="pd-programme"></dd>
+            <dt>Role</dt>         <dd id="pd-role"></dd>
+          </dl>
+        </section>
+
+        <!-- Transcript -->
+        <section id="view-transcript" class="view" data-title="Transcript" hidden>
+          <h2>Transcript</h2>
+          <p>Semester GPA: <strong id="tr-gpa">-</strong></p>
+          <p>CGPA: <strong id="tr-cgpa">-</strong></p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Course code</th>
+                  <th>Course title</th>
+                  <th>Credits</th>
+                  <th>Grade</th>
+                  <th>Grade point</th>
+                </tr>
+              </thead>
+              <tbody id="transcript-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Transactions -->
+        <section id="view-transactions" class="view" data-title="Transactions" hidden>
+          <h2>Transactions</h2>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Reference</th>
+                  <th>Description</th>
+                  <th>Amount (GH&#8373;)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="view-notifications" class="view" data-title="Notifications" hidden>
+          <h2>Notifications</h2>
+          <button id="mark-all-read" class="btn btn-secondary" type="button">Mark all as read</button>
+          <ul id="notification-list"></ul>
+          <p id="notification-empty" class="empty-state" hidden>You have no notifications.</p>
+        </section>
+
+        <!-- Admin Console (Bibi Hagar) -->
+        <section id="view-admin" class="view" data-title="Admin Console" hidden>
+          <h2>Admin Console</h2>
+        </section>
+
+        <!-- Help & Support -->
+        <section id="view-help" class="view" data-title="Help &amp; Support" hidden>
+          <h2>Help &amp; Support</h2>
+
+          <h3>I forgot my password.</h3>
+          <p>Contact an administrator to reset it.</p>
+
+          <h3>My index number is not accepted.</h3>
+          <p>Use 10 digits (0325080364) or 8 digits and a letter (01223456F).</p>
+
+          <h3>How do I switch to dark mode?</h3>
+          <p>Use the Theme button in the sidebar.</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ========== 3. OVERLAYS ========== -->
+
+  <!-- Toast pop-up messages -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Atsra Joy: Add/Edit modal, profile drawer and confirm dialog go here -->
+
+
+  <!-- ========== 4. SCRIPTS (storage first, then main) ========== -->
+  <script src="storage.js"></script>  <!-- Fiassah Juana -->
+  <script src="main.js"></script>     <!-- Fiassah Juana -->
+</body>
+</html>
