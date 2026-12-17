@@ -146,8 +146,8 @@
 
         <ul class="nav-list">
           <li><button type="button" class="nav-link" data-view="dashboard">Dashboard</button></li>
-          <li><button type="button" class="nav-link" data-view="students">Student Records</button></li>
-          <li><button type="button" class="nav-link" data-view="summary">Academic Summary</button></li>
+          <li id="nav-student-records" hidden><button type="button" class="nav-link" data-view="students">Student Records</button></li>
+          <li id="nav-academic-summary" hidden><button type="button" class="nav-link" data-view="summary">Academic Summary</button></li>
         </ul>
 
         <p class="nav-group">My account</p>
@@ -206,6 +206,26 @@
         <!-- Student Records (Atsra Joy builds the table here) -->
         <section id="view-students" class="view" data-title="Student Records" hidden>
           <h2>Student Records</h2>
+          <p id="records-scope" class="hint"></p>
+          <div class="admin-toolbar">
+            <label for="records-search">Search student records</label>
+            <input id="records-search" type="search" placeholder="Name, index number or programme">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Index number</th>
+                  <th>Faculty</th>
+                  <th>Programme</th>
+                  <th>HTU email</th>
+                </tr>
+              </thead>
+              <tbody id="student-records-body"></tbody>
+            </table>
+          </div>
+          <p id="records-empty" class="empty-state" hidden>No student records are available in your scope.</p>
         </section>
 
         <!-- Academic Summary (Kponyo Samuel Mawutor) -->
@@ -280,6 +300,34 @@
         <!-- Admin Console (Bibi Hagar) -->
         <section id="view-admin" class="view" data-title="Admin Console" hidden>
           <h2>Admin Console</h2>
+          <div class="kpi-strip admin-stats">
+            <article class="kpi"><h3>Total accounts</h3><p id="admin-total">0</p></article>
+            <article class="kpi"><h3>Students</h3><p id="admin-students">0</p></article>
+            <article class="kpi"><h3>Authorities</h3><p id="admin-admins">0</p></article>
+          </div>
+
+          <div class="admin-toolbar">
+            <label for="admin-search">Search accounts</label>
+            <input id="admin-search" type="search" placeholder="Name, index number or email">
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Index / username</th>
+                  <th>Email</th>
+                  <th>Faculty</th>
+                  <th>Programme</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+          <p id="admin-empty" class="empty-state" hidden>No accounts match this search.</p>
         </section>
 
         <!-- Help & Support -->
@@ -310,7 +358,7 @@
 
 
   <!-- ========== 4. SCRIPTS (storage first, then main) ========== -->
-  <script src="storage.js"></script>  <!-- Fiassah Juana -->
-  <script src="main.js"></script>     <!-- Fiassah Juana -->
+  <script src="./storage.js"></script>    <!-- Local student and session storage -->
+  <script src="./script.js"></script>     <!-- Fiassah Juana -->
 </body>
 </html>

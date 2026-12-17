@@ -1,0 +1,376 @@
+.auth-card {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.auth-card h2 {
+  margin-top: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.field input,
+.field select,
+.input-group {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.field input,
+.field select {
+  padding: 9px 10px;
+}
+
+.field input:focus,
+.field select:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(11, 92, 146, 0.25);
+  outline-offset: 2px;
+}
+
+.field-check {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.field-check input {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+}
+
+.input-group {
+  display: flex;
+  overflow: hidden;
+}
+
+.input-group input {
+  border: 0;
+  border-radius: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.input-suffix {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--color-surface-alt);
+  color: var(--color-muted);
+  border-left: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.field-error,
+.msg {
+  margin: 0;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.field-error {
+  color: var(--color-danger);
+}
+
+.msg {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+}
+
+.msg-error {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.msg-success {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.btn,
+.menu-toggle,
+.nav-link,
+.link-btn {
+  cursor: pointer;
+}
+
+.btn {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.link-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.role-tag,
+.badge {
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.role-tag {
+  padding: 4px 8px;
+}
+
+.badge {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  margin-left: 4px;
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-list li {
+  margin-bottom: 3px;
+}
+
+.nav-link {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: var(--color-surface-alt);
+  color: var(--color-primary);
+}
+
+.nav-group {
+  margin: 16px 12px 6px;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kpi {
+  margin: 0;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.kpi h3 {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.kpi p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.details-list {
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.details-list dt {
+  font-weight: 700;
+}
+
+.details-list dd {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table th {
+  background: var(--color-surface-alt);
+}
+
+#notification-list,
+#recent-activity {
+  padding-left: 20px;
+}
+
+.empty-state {
+  color: var(--color-muted);
+}
+
+.scrim {
+  display: none;
+}
+
+.admin-toolbar {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+  max-width: 420px;
+}
+
+.admin-toolbar input,
+.admin-role-select {
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.admin-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-actions .btn {
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+}
+
+.btn-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.toast {
+  min-width: 220px;
+  max-width: 340px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+  }
+
+  .scrim:not([hidden]) {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .details-list {
+    grid-template-columns: 1fr;
+  }
+
+  .details-list dd {
+    margin-bottom: 10px;
+  }
+}
