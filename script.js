@@ -1,10 +1,8 @@
 /* ==========================================================================
-   main.js  -  HTU Student Portal
-   Task 6: User registration & login logic.
-
+   script.js  -  HTU Student Portal
    Needs storage.js to be loaded first:
      <script src="storage.js"></script>
-     <script src="main.js"></script>
+     <script src="script.js"></script>
 
    Other teammates can listen for these events instead of editing this file:
      document.addEventListener("htu:login",  e => e.detail.user ...)
@@ -24,10 +22,10 @@
   const loginMsg     = $("login-msg");
   const registerMsg  = $("register-msg");
 
+  const AUDIT_LOG_KEY = "htu_student_portal_audit_log";
+
   /* ---------- Validation rules ---------- */
-  // 10 digits (0325080364) OR 8 digits + 1 letter (01223456F)
   const INDEX_PATTERN = /^(\d{10}|\d{8}[A-Za-z])$/;
-  // The part before @htu.edu.gh
   const EMAIL_NAME_PATTERN = /^[a-z0-9._-]+$/i;
   const EMAIL_DOMAIN = "@htu.edu.gh";
 
@@ -70,8 +68,7 @@
   }
 
   function isSuperadmin(user) {
-    const role = normalizedRole(user);
-    return role === "superadmin";
+    return normalizedRole(user) === "superadmin";
   }
 
   function isAuthority(user) {
@@ -98,8 +95,6 @@
   }
 
   /* ---------- Message helpers ---------- */
-
-  // Shows a message in a .msg paragraph. type = "error" or "success".
   function showMsg(el, text, type) {
     el.textContent = text;
     el.classList.remove("msg-error", "msg-success");
@@ -112,7 +107,6 @@
     el.hidden = true;
   }
 
-  // Shows or clears the small red error under one field.
   function setFieldError(id, text) {
     const el = $(id);
     if (!el) return;
@@ -128,7 +122,6 @@
   }
 
   /* ---------- Switching between Sign in and Create account ---------- */
-
   function showForm(which) {
     loginForm.hidden = which !== "login";
     registerForm.hidden = which !== "register";
@@ -136,7 +129,6 @@
     clearRegisterErrors();
   }
 
-  // Buttons in the HTML use data-show="register" or data-show="login"
   document.querySelectorAll("[data-show]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       showForm(btn.dataset.show);
@@ -144,7 +136,6 @@
   });
 
   /* ---------- Faculty and programme selectors ---------- */
-
   function populateFaculties() {
     const facultySelect = $("reg-faculty");
     Object.keys(FACULTIES).forEach(function (faculty) {
@@ -171,7 +162,6 @@
   });
 
   /* ---------- Navigation, theme and mobile sidebar ---------- */
-
   function renderStudentRecords() {
     const currentUser = HTUAuth.getCurrentUser();
     if (!currentUser || !isAuthority(currentUser)) return;
@@ -307,8 +297,7 @@
     $("notification-list").innerHTML = "";
   });
 
-  /* ---------- Admin Console ---------- */
-
+  /* ---------- Toast helper ---------- */
   function showToast(message, type) {
     const toast = document.createElement("div");
     toast.className = "toast";
@@ -319,44 +308,102 @@
     window.setTimeout(function () { toast.remove(); }, 4000);
   }
 
+  /* ---------- Admin Console & Audit Log ---------- */
+  function getAuditLogs() {
+    try {
+      const raw = localStorage.getItem(AUDIT_LOG_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function appendAuditLog(entryText) {
+    const logs = getAuditLogs();
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    logs.unshift({ time: time, text: entryText });
+    localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(logs.slice(0, 100)));
+    renderAuditLog();
+  }
+
+  function renderAuditLog() {
+    const list = $("auditLogList");
+    if (!list) return;
+    const logs = getAuditLogs();
+    list.innerHTML = "";
+    if (!logs.length) {
+      const li = document.createElement("li");
+      li.textContent = "No audit activity recorded yet.";
+      list.appendChild(li);
+      return;
+    }
+    logs.forEach(function (item) {
+      const li = document.createElement("li");
+      const spanText = document.createElement("span");
+      spanText.textContent = item.text;
+      const spanTime = document.createElement("span");
+      spanTime.className = "log-time";
+      spanTime.textContent = item.time;
+      li.appendChild(spanText);
+      li.appendChild(spanTime);
+      list.appendChild(li);
+    });
+  }
+
   function renderAdminUsers() {
     const currentUser = HTUAuth.getCurrentUser();
-    const users = getVisibleUsers(currentUser);
-    const search = $("admin-search").value.trim().toLowerCase();
-    const visibleUsers = users.filter(function (user) {
-      return [user.name, user.indexNumber, user.email, user.faculty, user.programme]
-        .join(" ")
-        .toLowerCase()
-        .includes(search);
+    if (!currentUser) return;
+
+    const loggedInEl = $("acLoggedInUser");
+    if (loggedInEl) {
+      loggedInEl.textContent = currentUser.name + " (" + (ROLE_LABELS[normalizedRole(currentUser)] || "User") + ")";
+    }
+
+    const allUsers = getVisibleUsers(currentUser);
+    const query = ($("searchInput") ? $("searchInput").value : "").trim().toLowerCase();
+    const filtered = allUsers.filter(function (u) {
+      return [u.name, u.email, u.indexNumber].join(" ").toLowerCase().includes(query);
     });
 
-    $("admin-total").textContent = users.length;
-    $("admin-students").textContent = users.filter(function (user) {
-      return user.role === "student";
-    }).length;
-    $("admin-admins").textContent = users.filter(function (user) {
-      return isAuthority(user);
-    }).length;
+    const activeCount = allUsers.filter(function (u) { return u.status !== "suspended"; }).length;
+    const suspendedCount = allUsers.filter(function (u) { return u.status === "suspended"; }).length;
+    const adminCount = allUsers.filter(function (u) { return isAuthority(u); }).length;
 
-    const body = $("admin-users-body");
-    body.textContent = "";
+    if ($("totalUsers")) $("totalUsers").textContent = String(allUsers.length);
+    if ($("activeUsers")) $("activeUsers").textContent = String(activeCount);
+    if ($("suspendedUsers")) $("suspendedUsers").textContent = String(suspendedCount);
+    if ($("adminUsers")) $("adminUsers").textContent = String(adminCount);
 
-    visibleUsers.forEach(function (user) {
-      const row = document.createElement("tr");
+    const tbody = $("userTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
 
-      [
-        user.name,
-        user.indexNumber,
-        user.email,
-        user.faculty,
-        user.programme
-      ].forEach(function (value) {
-        const cell = document.createElement("td");
-        cell.textContent = value || "-";
-        row.appendChild(cell);
-      });
+    filtered.forEach(function (user) {
+      const isCurrent = user.indexNumber === currentUser.indexNumber;
+      const fullRecord = HTUStorage.findUserByIndex(user.indexNumber);
+      const isSuspended = fullRecord && fullRecord.status === "suspended";
 
-      const roleCell = document.createElement("td");
+      const tr = document.createElement("tr");
+      if (isCurrent) tr.className = "current-admin-row";
+
+      const userTd = document.createElement("td");
+      const nameStrong = document.createElement("strong");
+      nameStrong.textContent = user.name || "-";
+      userTd.appendChild(nameStrong);
+      if (isCurrent) {
+        const youSpan = document.createElement("span");
+        youSpan.className = "you-tag";
+        youSpan.textContent = "YOU";
+        userTd.appendChild(youSpan);
+      }
+      const emailSmall = document.createElement("span");
+      emailSmall.className = "user-email";
+      emailSmall.textContent = user.email || "-";
+      userTd.appendChild(emailSmall);
+      tr.appendChild(userTd);
+
+      const roleTd = document.createElement("td");
       const roleSelect = document.createElement("select");
       roleSelect.className = "admin-role-select";
       roleSelect.setAttribute("aria-label", "Role for " + user.name);
@@ -364,6 +411,7 @@
       const availableRoles = isSuperadmin(currentUser)
         ? ["student", "records_officer", "lecturer", "hod", "dean", "superadmin"]
         : [normalizedRole(user)];
+
       availableRoles.forEach(function (role) {
         const option = document.createElement("option");
         option.value = role;
@@ -371,120 +419,121 @@
         option.selected = normalizedRole(user) === role;
         roleSelect.appendChild(option);
       });
-      roleSelect.disabled = !isSuperadmin(currentUser);
 
+      roleSelect.disabled = !isSuperadmin(currentUser) || user.indexNumber === "admin" || isCurrent;
       roleSelect.addEventListener("change", function () {
-        if (user.indexNumber === "admin" && roleSelect.value !== "superadmin") {
-          roleSelect.value = "superadmin";
-          showToast("The default superadmin role cannot be removed.", "error");
-          return;
-        }
-        const currentUser = HTUAuth.getCurrentUser();
-        if (currentUser && currentUser.indexNumber === user.indexNumber &&
-            roleSelect.value !== "superadmin" && normalizedRole(currentUser) === "superadmin") {
-          roleSelect.value = "superadmin";
-          showToast("You cannot remove your own superadmin role.", "error");
-          return;
-        }
-        if (HTUStorage.updateUser(user.indexNumber, { role: roleSelect.value })) {
-          showToast("Role updated for " + user.name + ".", "success");
+        const nextRole = roleSelect.value;
+        if (HTUStorage.updateUser(user.indexNumber, { role: nextRole })) {
+          appendAuditLog("Changed role of " + user.name + " to " + (ROLE_LABELS[nextRole] || nextRole));
+          showToast("Updated role for " + user.name + " to " + (ROLE_LABELS[nextRole] || nextRole) + ".", "success");
           renderAdminUsers();
-        } else {
-          showToast("Could not update this account.", "error");
         }
       });
 
-      roleCell.appendChild(roleSelect);
-      row.appendChild(roleCell);
+      roleTd.appendChild(roleSelect);
+      tr.appendChild(roleTd);
 
-      const actionCell = document.createElement("td");
-      actionCell.className = "admin-actions";
+      const statusTd = document.createElement("td");
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "ac-badge " + (isSuspended ? "badge-suspended" : "badge-active");
+      statusBadge.textContent = isSuspended ? "Suspended" : "Active";
+      statusTd.appendChild(statusBadge);
+      tr.appendChild(statusTd);
 
-      const resetButton = document.createElement("button");
-      resetButton.type = "button";
-      resetButton.className = "btn btn-secondary";
-      resetButton.textContent = "Reset password";
-      resetButton.addEventListener("click", function () {
-        resetUserPassword(user);
+      const actionsTd = document.createElement("td");
+      actionsTd.className = "actions-cell";
+
+      const suspendBtn = document.createElement("button");
+      suspendBtn.type = "button";
+      suspendBtn.className = "btn btn-warning";
+      suspendBtn.textContent = isSuspended ? "Activate" : "Suspend";
+      suspendBtn.disabled = !isSuperadmin(currentUser) || user.indexNumber === "admin" || isCurrent;
+      suspendBtn.addEventListener("click", function () {
+        const nextStatus = isSuspended ? "active" : "suspended";
+        if (HTUStorage.updateUser(user.indexNumber, { status: nextStatus })) {
+          appendAuditLog((isSuspended ? "Activated" : "Suspended") + " account: " + user.name);
+          showToast("Account " + (isSuspended ? "activated" : "suspended") + ".", "success");
+          renderAdminUsers();
+        }
       });
-      resetButton.disabled = !isSuperadmin(HTUAuth.getCurrentUser());
 
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "btn btn-danger";
-      deleteButton.textContent = "Delete";
-      deleteButton.disabled = user.indexNumber === "admin" ||
-        !isSuperadmin(HTUAuth.getCurrentUser());
-      deleteButton.addEventListener("click", function () {
-        deleteAdminUser(user);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger";
+      delBtn.textContent = "Delete";
+      delBtn.disabled = !isSuperadmin(currentUser) || user.indexNumber === "admin" || isCurrent;
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Delete " + user.name + "? This cannot be undone.")) return;
+        if (HTUStorage.deleteUser(user.indexNumber)) {
+          appendAuditLog("Deleted account: " + user.name + " (" + user.email + ")");
+          showToast("Deleted " + user.name + ".", "success");
+          renderAdminUsers();
+        }
       });
 
-      actionCell.appendChild(resetButton);
-      actionCell.appendChild(deleteButton);
-      row.appendChild(actionCell);
-      body.appendChild(row);
+      actionsTd.appendChild(suspendBtn);
+      actionsTd.appendChild(delBtn);
+      tr.appendChild(actionsTd);
+      tbody.appendChild(tr);
     });
 
-    $("admin-empty").hidden = visibleUsers.length !== 0;
+    renderAuditLog();
   }
 
-  async function resetUserPassword(user) {
-    if (!isSuperadmin(HTUAuth.getCurrentUser())) {
-      showToast("Only a superadmin can reset passwords.", "error");
-      return;
-    }
-    const password = window.prompt("Enter a new password for " + user.name + ":\nAt least 8 characters, with a letter and a number.");
-    if (password === null) return;
-
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-      showToast("Password must be at least 8 characters with a letter and a number.", "error");
-      return;
-    }
-
-    const fullUser = HTUStorage.findUserByIndex(user.indexNumber);
-    if (!fullUser) {
-      showToast("Could not find this account.", "error");
-      return;
-    }
-
-    try {
-      const salt = HTUStorage.generateSalt();
-      const passwordHash = await HTUStorage.hashPassword(password, salt);
-      if (HTUStorage.updateUser(user.indexNumber, { salt: salt, passwordHash: passwordHash })) {
-        showToast("Password reset for " + user.name + ".", "success");
-      } else {
-        showToast("Could not reset the password.", "error");
+  if ($("addUserForm")) {
+    $("addUserForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const fullName = $("newUserName").value.trim();
+      const email = $("newUserEmail").value.trim().toLowerCase();
+      const roleVal = $("newUserRole").value;
+      if (!fullName || !email) return;
+      if (HTUStorage.findUserByEmail(email)) {
+        showToast("An account with that email already exists.", "error");
+        return;
       }
-    } catch (error) {
-      showToast(error.message || "Could not reset the password.", "error");
-    }
+      const generatedIndex = String(Math.floor(1000000000 + Math.random() * 9000000000));
+      const salt = HTUStorage.generateSalt();
+      const passwordHash = await HTUStorage.hashPassword("Student123", salt);
+      const saved = HTUStorage.addUser({
+        id: "u_" + Date.now(),
+        name: fullName,
+        indexNumber: generatedIndex,
+        email: email,
+        faculty: "Applied Sciences",
+        programme: "BSc Computer Science",
+        role: roleVal,
+        status: "active",
+        salt: salt,
+        passwordHash: passwordHash,
+        createdAt: new Date().toISOString()
+      });
+      if (saved) {
+        appendAuditLog("Added user " + fullName + " (" + email + ") as " + (ROLE_LABELS[roleVal] || roleVal));
+        showToast("Added " + fullName + " (Temp pass: Student123).", "success");
+        $("addUserForm").reset();
+        renderAdminUsers();
+      }
+    });
   }
 
-  function deleteAdminUser(user) {
-    if (!isSuperadmin(HTUAuth.getCurrentUser())) {
-      showToast("Only a superadmin can delete accounts.", "error");
-      return;
-    }
-    if (user.indexNumber === "admin") {
-      showToast("The default administrator account cannot be deleted.", "error");
-      return;
-    }
-    if (!window.confirm("Delete " + user.name + "? This cannot be undone.")) return;
-    if (HTUStorage.deleteUser(user.indexNumber)) {
-      showToast("Deleted " + user.name + ".", "success");
-      renderAdminUsers();
-    } else {
-      showToast("Could not delete this account.", "error");
-    }
+  if ($("searchInput")) {
+    $("searchInput").addEventListener("input", renderAdminUsers);
   }
 
-  $("admin-search").addEventListener("input", renderAdminUsers);
-  $("records-search").addEventListener("input", renderStudentRecords);
+  if ($("clearLogBtn")) {
+    $("clearLogBtn").addEventListener("click", function () {
+      localStorage.removeItem(AUDIT_LOG_KEY);
+      renderAuditLog();
+      showToast("Audit log cleared.", "success");
+    });
+  }
+
+  if ($("records-search")) {
+    $("records-search").addEventListener("input", renderStudentRecords);
+  }
 
   /* ---------- Default admin account ----------
-     The Admin Console needs at least one admin to log in with.
-     Created once, the first time the app runs.
-     Username: admin     Password: Admin123   (change it before the demo!)   */
+     Username: admin     Password: Admin123   */
   async function seedAdmin() {
     if (HTUStorage.findUserByIndex("admin")) return;
     const salt = HTUStorage.generateSalt();
@@ -496,30 +545,26 @@
       faculty: "Administration",
       programme: "-",
       role: "superadmin",
+      status: "active",
       salt: salt,
       passwordHash: await HTUStorage.hashPassword("Admin123", salt),
       createdAt: new Date().toISOString()
     });
   }
 
-  /* ==========================================================================
-     REGISTRATION
-     ========================================================================== */
-
+  /* ---------- REGISTRATION ---------- */
   async function handleRegister(event) {
     event.preventDefault();
     clearRegisterErrors();
 
-    // 1. Read the form values
-    const name      = $("reg-name").value.trim();
-    const index     = $("reg-index").value.trim();
-    const emailName = $("reg-email").value.trim().toLowerCase();
+    const name         = $("reg-name").value.trim();
+    const index        = $("reg-index").value.trim();
+    const emailName    = $("reg-email").value.trim().toLowerCase();
     const facultySel   = $("reg-faculty");
     const programmeSel = $("reg-programme");
-    const password  = $("reg-password").value;
-    const confirm   = $("reg-confirm").value;
+    const password     = $("reg-password").value;
+    const confirm      = $("reg-confirm").value;
 
-    // 2. Validate. Each check stops at the first problem found.
     let valid = true;
 
     if (!name || !facultySel.value || !programmeSel.value) {
@@ -545,7 +590,6 @@
       valid = false;
     }
 
-    // At least 8 characters, with a letter and a number
     if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       showMsg(registerMsg,
         "Password must be at least 8 characters with a letter and a number.", "error");
@@ -559,7 +603,6 @@
 
     if (!valid) return;
 
-    // 3. Hash the password. We NEVER store the plain password.
     let salt, passwordHash;
     try {
       salt = HTUStorage.generateSalt();
@@ -569,7 +612,6 @@
       return;
     }
 
-    // 4. Build the user record and save it
     const saved = HTUStorage.addUser({
       id: "u_" + Date.now(),
       name: name,
@@ -578,6 +620,7 @@
       faculty: facultySel.options[facultySel.selectedIndex].text,
       programme: programmeSel.options[programmeSel.selectedIndex].text,
       role: "student",
+      status: "active",
       salt: salt,
       passwordHash: passwordHash,
       createdAt: new Date().toISOString()
@@ -588,7 +631,6 @@
       return;
     }
 
-    // 5. Success: go to the sign-in form with the index number filled in
     registerForm.reset();
     showForm("login");
     $("login-id").value = index;
@@ -596,10 +638,7 @@
     $("login-password").focus();
   }
 
-  /* ==========================================================================
-     LOGIN
-     ========================================================================== */
-
+  /* ---------- LOGIN ---------- */
   async function handleLogin(event) {
     event.preventDefault();
     hideMsg(loginMsg);
@@ -613,10 +652,7 @@
       return;
     }
 
-    // One generic message for "no such user" and "wrong password",
-    // so nobody can use the form to find out which index numbers exist.
     const failMessage = "Incorrect index number/username or password.";
-
     const user = HTUStorage.findUserByIndex(id);
     if (!user) {
       showMsg(loginMsg, failMessage, "error");
@@ -624,7 +660,6 @@
     }
 
     try {
-      // Hash what was typed with the user's own salt and compare hashes
       const attempt = await HTUStorage.hashPassword(password, user.salt);
       if (attempt !== user.passwordHash) {
         showMsg(loginMsg, failMessage, "error");
@@ -635,17 +670,17 @@
       return;
     }
 
-    // Correct: remember the session, then open the app
+    if (user.status === "suspended") {
+      showMsg(loginMsg, "This account has been suspended. Contact an administrator.", "error");
+      return;
+    }
+
     HTUStorage.saveSession(user.indexNumber, remember);
     loginForm.reset();
     openApp(user);
   }
 
-  /* ==========================================================================
-     SHOWING THE APP / LOGGING OUT
-     ========================================================================== */
-
-  // Hides the login screen, shows the portal and fills in the user's details.
+  /* ---------- SHOWING THE APP / LOGGING OUT ---------- */
   function openApp(user) {
     authSection.hidden = true;
     appSection.hidden = false;
@@ -655,18 +690,15 @@
       .filter(Boolean).slice(0, 2)
       .map(function (w) { return w[0].toUpperCase(); }).join("");
 
-    // Header user chip
     $("user-avatar").textContent = initials || "?";
     $("user-name").textContent = user.name;
     $("user-index").textContent = user.indexNumber;
     $("user-role").textContent = ROLE_LABELS[normalizedRole(user)] || "Student";
 
-    // "Welcome back, ____" (every element with class js-first-name)
     document.querySelectorAll(".js-first-name").forEach(function (el) {
       el.textContent = firstName;
     });
 
-    // Personal Details page
     $("pd-name").textContent      = user.name;
     $("pd-index").textContent     = user.indexNumber;
     $("pd-email").textContent     = user.email;
@@ -674,7 +706,6 @@
     $("pd-programme").textContent = user.programme;
     $("pd-role").textContent      = ROLE_LABELS[normalizedRole(user)] || "Student";
 
-    // Authorities only: student records, academic summary and administration
     const authority = isAuthority(user);
     $("nav-student-records").hidden = !authority;
     $("nav-academic-summary").hidden = !authority;
@@ -682,7 +713,6 @@
     populateDemoData(user);
     showView("dashboard");
 
-    // Tell the rest of the app (other teammates' code) that someone logged in
     document.dispatchEvent(new CustomEvent("htu:login", {
       detail: {
         user: {
@@ -706,10 +736,7 @@
     document.dispatchEvent(new CustomEvent("htu:logout"));
   }
 
-  /* ==========================================================================
-     START-UP
-     ========================================================================== */
-
+  /* ---------- START-UP ---------- */
   async function init() {
     loginForm.addEventListener("submit", handleLogin);
     registerForm.addEventListener("submit", handleRegister);
@@ -725,8 +752,6 @@
       console.error("Could not create the default admin:", err);
     }
 
-    // If a valid session exists (page refresh, or "Keep me signed in"),
-    // skip the login screen. If the user no longer exists, clear it.
     const user = HTUStorage.getCurrentUser();
     if (user) {
       openApp(user);
@@ -735,7 +760,6 @@
     }
   }
 
-  // Make the current user available to teammates: HTUAuth.getCurrentUser()
   window.HTUAuth = { getCurrentUser: HTUStorage.getCurrentUser };
 
   document.addEventListener("DOMContentLoaded", init);

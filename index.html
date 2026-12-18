@@ -6,405 +6,369 @@
   <meta name="description" content="HTU Student Records - secure access to student records, payments, course registration and transcripts." />
   <title>HTU Student Records</title>
 
-  <!-- Icons (Font Awesome) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- External CSS only (zero inline CSS) -->
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="layout.css" />
+  <link rel="stylesheet" href="components.css" />
 </head>
 <body>
 
-  <!-- =============================================================
-       PART 1 (Sokpata Kelvin): AUTHENTICATION SCREEN
-       Login + first-time registration
-       ============================================================= -->
-  <main id="auth-screen" class="auth-layout">
+  <!-- AUTHENTICATION SCREEN -->
+  <main id="auth" class="auth">
+    <section class="auth-intro">
+      <h1>HTU Student Records</h1>
+      <p>View your personal details, academic standing, transcripts, fee payments, and notifications in one place.</p>
+    </section>
 
-    <!-- Brand panel -->
-    <aside class="auth-brand" aria-label="About the portal">
-      <div class="brand-logo">
-        <img src="assets/htu-logo.png" alt="Ho Technical University logo" class="brand-img" />
-        <div class="brand-text">
-          <span class="brand-name">HTU</span>
-          <span class="brand-tagline">Student Records</span>
-        </div>
-      </div>
-      <p class="auth-sub">View your records, pay fees, register courses and download transcripts securely.</p>
-      <ul class="auth-points">
-        <li><i class="fa-solid fa-user" aria-hidden="true"></i> Personal details &amp; academic standing</li>
-        <li><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Fee payments &amp; receipts</li>
-        <li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Course registration &amp; transcripts</li>
-      </ul>
-      <p class="auth-footer-note">Ho Technical University &middot; Student Records</p>
-    </aside>
-
-    <!-- Forms panel -->
     <section class="auth-panel">
       <div class="auth-card">
 
-        <div class="auth-tabs" role="tablist" aria-label="Authentication">
-          <button type="button" id="tab-login" class="auth-tab is-active" role="tab" aria-selected="true" aria-controls="login-pane" data-auth-tab="login">Sign In</button>
-          <button type="button" id="tab-register" class="auth-tab" role="tab" aria-selected="false" aria-controls="register-pane" data-auth-tab="register">First-Time Registration</button>
-        </div>
+        <!-- LOGIN FORM -->
+        <form id="login-form" novalidate autocomplete="on">
+          <h2>Sign In</h2>
+          <p id="login-msg" class="msg" role="alert" aria-live="polite" hidden></p>
 
-        <div id="auth-message" class="form-alert" role="alert" aria-live="polite" hidden></div>
+          <div class="field">
+            <label for="login-id">Index number / Username</label>
+            <input type="text" id="login-id" name="loginId" placeholder="e.g. 0325080364 or admin" autocomplete="username" required />
+          </div>
 
-        <!-- LOGIN -->
-        <div id="login-pane" role="tabpanel" aria-labelledby="tab-login">
-          <h2 class="auth-title">Welcome back</h2>
-          <p class="auth-desc">Sign in with your index number or username.</p>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+          </div>
 
-          <form id="login-form" novalidate autocomplete="on">
-            <div class="form-group">
-              <label for="login-id">Index number / Username</label>
-              <input type="text" id="login-id" name="loginId" placeholder="e.g. 0325080364" autocomplete="username" required />
-              <small class="field-error" id="login-id-error"></small>
+          <div class="field field-check">
+            <input type="checkbox" id="login-remember" name="remember" />
+            <label for="login-remember">Keep me signed in</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+
+          <p class="switch">
+            New student?
+            <button type="button" class="link-btn" data-show="register">Create account</button>
+          </p>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" novalidate autocomplete="off" hidden>
+          <h2>Create Account</h2>
+          <p id="register-msg" class="msg" role="alert" aria-live="polite" hidden></p>
+
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input type="text" id="reg-name" name="fullName" placeholder="Surname, Other names" required />
+          </div>
+
+          <div class="field">
+            <label for="reg-index">HTU index number</label>
+            <input type="text" id="reg-index" name="indexNumber" placeholder="0325080364 or 01223456F" maxlength="10" required />
+            <p class="hint">10 digits, or 8 digits followed by 1 letter.</p>
+            <p id="reg-index-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">HTU Email</label>
+            <div class="input-group">
+              <input type="text" id="reg-email" name="email" placeholder="username" required />
+              <span class="input-suffix">@htu.edu.gh</span>
             </div>
+            <p id="reg-email-error" class="field-error" hidden></p>
+          </div>
 
-            <div class="form-group">
-              <label for="login-password">Password</label>
-              <div class="input-with-action">
-                <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
-                <button type="button" class="input-action" data-toggle-password="login-password" aria-label="Show password">Show</button>
-              </div>
-              <small class="field-error" id="login-password-error"></small>
-            </div>
+          <div class="field">
+            <label for="reg-faculty">Faculty</label>
+            <select id="reg-faculty" name="faculty" required>
+              <option value="">Select a faculty</option>
+            </select>
+          </div>
 
-            <div class="form-row">
-              <label class="checkbox" for="remember-me">
-                <input type="checkbox" id="remember-me" name="remember" />
-                <span>Remember me</span>
-              </label>
-              <a href="#" id="forgot-password-link" class="link">Forgot password?</a>
-            </div>
+          <div class="field">
+            <label for="reg-programme">Programme</label>
+            <select id="reg-programme" name="programme" required disabled>
+              <option value="">Select a programme</option>
+            </select>
+          </div>
 
-            <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign In</button>
-          </form>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" name="password" placeholder="Min. 8 chars (letter + number)" autocomplete="new-password" required />
+          </div>
 
-          <p class="auth-switch">New student? <a href="#" class="link" data-auth-tab="register">Create your account</a></p>
-        </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm password</label>
+            <input type="password" id="reg-confirm" name="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
+            <p id="reg-confirm-error" class="field-error" hidden></p>
+          </div>
 
-        <!-- REGISTER -->
-        <div id="register-pane" role="tabpanel" aria-labelledby="tab-register" hidden>
-          <h2 class="auth-title">Create your account</h2>
-          <p class="auth-desc">First time here? Register with your HTU details.</p>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
 
-          <form id="register-form" novalidate autocomplete="off">
-            <div class="form-grid">
-              <div class="form-group span-2">
-                <label for="reg-fullname">Full name</label>
-                <input type="text" id="reg-fullname" name="fullName" placeholder="Surname, Other names" required />
-                <small class="field-error" id="reg-fullname-error"></small>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-index">HTU index number</label>
-                <input type="text" id="reg-index" name="indexNumber" placeholder="0325080364 or 01223456F" maxlength="10" required />
-                <small class="field-hint">10 digits, or 8 characters ending with a letter.</small>
-                <small class="field-error" id="reg-index-error"></small>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-phone">Phone number</label>
-                <input type="tel" id="reg-phone" name="phone" placeholder="024 000 0000" />
-              </div>
-
-              <div class="form-group span-2">
-                <label for="reg-email">Email</label>
-                <input type="email" id="reg-email" name="email" placeholder="username@htu.edu.gh" required />
-                <small class="field-hint">The @htu.edu.gh domain is completed automatically.</small>
-                <small class="field-error" id="reg-email-error"></small>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-faculty">Faculty</label>
-                <select id="reg-faculty" name="faculty" required>
-                  <option value="">Select faculty</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-programme">Programme</label>
-                <select id="reg-programme" name="programme" required>
-                  <option value="">Select programme</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-level">Level</label>
-                <select id="reg-level" name="level" required>
-                  <option value="">Select level</option>
-                  <option value="100">Level 100</option>
-                  <option value="200">Level 200</option>
-                  <option value="300">Level 300</option>
-                  <option value="400">Level 400</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-session">Study session</label>
-                <select id="reg-session" name="session">
-                  <option value="regular">Regular</option>
-                  <option value="evening">Evening</option>
-                  <option value="weekend">Weekend</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-password">Password</label>
-                <div class="input-with-action">
-                  <input type="password" id="reg-password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" required />
-                  <button type="button" class="input-action" data-toggle-password="reg-password" aria-label="Show password">Show</button>
-                </div>
-                <small class="field-error" id="reg-password-error"></small>
-              </div>
-
-              <div class="form-group">
-                <label for="reg-confirm">Confirm password</label>
-                <input type="password" id="reg-confirm" name="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
-                <small class="field-error" id="reg-confirm-error"></small>
-              </div>
-            </div>
-
-            <label class="checkbox" for="reg-terms">
-              <input type="checkbox" id="reg-terms" name="terms" required />
-              <span>I confirm the details above are correct.</span>
-            </label>
-
-            <button type="submit" id="register-submit" class="btn btn-primary btn-block">Create Account</button>
-          </form>
-
-          <p class="auth-switch">Already registered? <a href="#" class="link" data-auth-tab="login">Sign in</a></p>
-        </div>
+          <p class="switch">
+            Already registered?
+            <button type="button" class="link-btn" data-show="login">Sign in</button>
+          </p>
+        </form>
 
       </div>
     </section>
   </main>
 
+  <!-- APPLICATION SHELL -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <strong class="brand">HTU Student Portal</strong>
+      <h1 id="page-title" class="page-title">Dashboard</h1>
 
-  <!-- =============================================================
-       PART 1 (Sokpata Kelvin): NAVIGATION SHELL (shown after login)
-       Sidebar + top header bar
-       ============================================================= -->
-  <div id="app-shell" class="app-shell" hidden>
+      <button type="button" id="theme-toggle" class="btn btn-secondary">
+        <span id="theme-label">Light</span>
+      </button>
 
-    <!-- ---------- SIDEBAR ---------- -->
-    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
-
-      <div class="sidebar-head">
-        <img src="assets/htu-logo.png" alt="HTU logo" class="sidebar-logo" />
-        <div class="sidebar-brand-text">
-          <strong>HTU</strong>
-          <small>STUDENT PORTAL</small>
+      <div class="user-chip">
+        <span id="user-avatar" class="avatar" aria-hidden="true">ST</span>
+        <div class="user-meta">
+          <strong id="user-name">Student</strong>
+          <small id="user-index">-</small>
         </div>
-        <button type="button" id="sidebar-close" class="icon-btn sidebar-close" aria-label="Close menu">
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
+        <span id="user-role" class="role-tag">Student</span>
       </div>
+    </header>
 
-      <nav class="sidebar-nav">
-
-        <!-- MAIN MENU -->
-        <p class="nav-heading">Main Menu</p>
-        <ul class="nav-list">
-          <li>
-            <a href="#dashboard" class="nav-link is-active" data-nav="dashboard" aria-current="page">
-              <i class="fa-solid fa-house nav-icon" aria-hidden="true"></i><span>Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="#personal-details" class="nav-link" data-nav="personal-details">
-              <i class="fa-solid fa-user nav-icon" aria-hidden="true"></i><span>Bio Data</span>
-            </a>
-          </li>
-          <li>
-            <a href="#transcripts" class="nav-link" data-nav="transcripts">
-              <i class="fa-solid fa-folder-open nav-icon" aria-hidden="true"></i><span>Statement of Results</span>
-            </a>
-          </li>
-
-          <!-- Registration (dropdown) -->
-          <li class="nav-item has-submenu">
-            <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="submenu-registration">
-              <i class="fa-solid fa-graduation-cap nav-icon" aria-hidden="true"></i><span>Registration</span>
-              <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-            </button>
-            <ul id="submenu-registration" class="submenu" hidden>
-              <li><a href="#course-registration" class="nav-link nav-sublink" data-nav="course-registration">Course Registration</a></li>
-              <li><a href="#timetable" class="nav-link nav-sublink" data-nav="timetable">Time Table</a></li>
-            </ul>
-          </li>
-
-          <li>
-            <a href="#graduation" class="nav-link" data-nav="graduation">
-              <i class="fa-solid fa-certificate nav-icon" aria-hidden="true"></i><span>Graduation</span>
-              <span class="nav-badge">NEW</span>
-            </a>
-          </li>
-
-          <!-- Industrial Attachment (dropdown) -->
-          <li class="nav-item has-submenu">
-            <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="submenu-attachment">
-              <i class="fa-solid fa-paperclip nav-icon" aria-hidden="true"></i><span>Industrial Attachment</span>
-              <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-            </button>
-            <ul id="submenu-attachment" class="submenu" hidden>
-              <li><a href="#attachment-apply" class="nav-link nav-sublink" data-nav="attachment-apply">Apply</a></li>
-              <li><a href="#attachment-status" class="nav-link nav-sublink" data-nav="attachment-status">Status</a></li>
-            </ul>
-          </li>
-
-          <!-- Survey (dropdown) -->
-          <li class="nav-item has-submenu">
-            <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="submenu-survey">
-              <i class="fa-solid fa-circle-question nav-icon" aria-hidden="true"></i><span>Survey</span>
-              <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-            </button>
-            <ul id="submenu-survey" class="submenu" hidden>
-              <li><a href="#survey-course" class="nav-link nav-sublink" data-nav="survey-course">Course Evaluation</a></li>
-              <li><a href="#survey-general" class="nav-link nav-sublink" data-nav="survey-general">General Survey</a></li>
-            </ul>
-          </li>
-
-          <li>
-            <a href="#announcements" class="nav-link" data-nav="announcements">
-              <i class="fa-solid fa-bullhorn nav-icon" aria-hidden="true"></i><span>Announcements</span>
-            </a>
-          </li>
-          <li>
-            <a href="#accommodation" class="nav-link" data-nav="accommodation">
-              <i class="fa-regular fa-building nav-icon" aria-hidden="true"></i><span>Accommodation</span>
-            </a>
-          </li>
-        </ul>
-
-        <!-- FINANCE -->
-        <p class="nav-heading">Finance</p>
-        <ul class="nav-list">
-          <li class="nav-item has-submenu">
-            <button type="button" class="nav-link nav-toggle" aria-expanded="false" aria-controls="submenu-payments">
-              <i class="fa-solid fa-credit-card nav-icon" aria-hidden="true"></i><span>Payments</span>
-              <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-            </button>
-            <ul id="submenu-payments" class="submenu" hidden>
-              <li><a href="#payments" class="nav-link nav-sublink" data-nav="payments">Pay Fees</a></li>
-              <li><a href="#payment-history" class="nav-link nav-sublink" data-nav="payment-history">Payment History</a></li>
-            </ul>
-          </li>
-        </ul>
-
-        <!-- ACCOUNT -->
-        <p class="nav-heading">Account</p>
-        <ul class="nav-list">
-          <li>
-            <a href="#activity-log" class="nav-link" data-nav="activity-log">
-              <i class="fa-solid fa-clock-rotate-left nav-icon" aria-hidden="true"></i><span>Activity Logs</span>
-            </a>
-          </li>
-          <li>
-            <a href="#reset-password" class="nav-link" data-nav="reset-password">
-              <i class="fa-solid fa-key nav-icon" aria-hidden="true"></i><span>Reset Password</span>
-            </a>
-          </li>
-        </ul>
-
-        <!-- ADMIN ONLY: JS removes [hidden] when role === "admin" -->
-        <div id="admin-nav-group" hidden>
-          <p class="nav-heading">Administration</p>
+    <div class="body">
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <nav>
+          <p class="nav-group">Main Menu</p>
           <ul class="nav-list">
+            <li><button type="button" class="nav-link active" data-view="dashboard">Dashboard</button></li>
+            <li><button type="button" class="nav-link" data-view="personal">Personal Details</button></li>
+            <li><button type="button" class="nav-link" data-view="transcript">Transcripts</button></li>
+            <li><button type="button" class="nav-link" data-view="payments">Payments</button></li>
             <li>
-              <a href="#admin-console" class="nav-link" data-nav="admin-console">
-                <i class="fa-solid fa-shield-halved nav-icon" aria-hidden="true"></i><span>Admin Console</span>
-              </a>
-            </li>
-            <li>
-              <a href="#academic-summary" class="nav-link" data-nav="academic-summary">
-                <i class="fa-solid fa-chart-column nav-icon" aria-hidden="true"></i><span>Academic Summary</span>
-              </a>
+              <button type="button" class="nav-link" data-view="notifications">
+                Notifications <span id="notif-badge" class="badge" hidden>0</span>
+              </button>
             </li>
           </ul>
-        </div>
-      </nav>
 
-      <div class="sidebar-foot">
-        <button type="button" id="logout-btn" class="nav-link sidebar-signout">
-          <i class="fa-solid fa-right-from-bracket nav-icon" aria-hidden="true"></i><span>Sign Out</span>
-        </button>
-      </div>
-    </aside>
+          <p class="nav-group">Administration</p>
+          <ul class="nav-list">
+            <li id="nav-student-records" hidden><button type="button" class="nav-link" data-view="students">Student Records</button></li>
+            <li id="nav-academic-summary" hidden><button type="button" class="nav-link" data-view="summary">Academic Summary</button></li>
+            <li id="nav-admin" hidden><button type="button" class="nav-link" data-view="admin">Admin Console</button></li>
+          </ul>
 
-    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+          <p class="nav-group">Account</p>
+          <ul class="nav-list">
+            <li><button type="button" id="logout-btn" class="nav-link">Sign Out</button></li>
+          </ul>
+        </nav>
+      </aside>
 
-    <!-- ---------- MAIN COLUMN ---------- -->
-    <div class="main-column">
+      <div id="sidebar-scrim" class="scrim" hidden></div>
 
-      <!-- TOP HEADER BAR -->
-      <header class="topbar" role="banner">
-        <button type="button" id="menu-toggle" class="icon-btn menu-toggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-          <i class="fa-solid fa-bars" aria-hidden="true"></i>
-        </button>
-
-        <div class="topbar-title">
-          <h1 id="page-title">Dashboard</h1>
-          <small id="page-subtitle">Overview of your academic record</small>
-        </div>
-
-        <form class="topbar-search" role="search">
-          <label for="global-search" class="sr-only">Search the portal</label>
-          <input type="search" id="global-search" placeholder="Search..." />
-        </form>
-
-        <div class="topbar-actions">
-          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
-            <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
-          </button>
-
-          <!-- Notifications -->
-          <div class="dropdown">
-            <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
-              <i class="fa-solid fa-bell" aria-hidden="true"></i>
-              <span id="notif-count" class="badge">3</span>
-            </button>
-            <div id="notif-menu" class="dropdown-menu" hidden>
-              <p class="dropdown-title">Notifications</p>
-              <ul class="notif-list">
-                <li>Semester fees deadline is approaching.</li>
-                <li>Course registration is now open.</li>
-                <li>Your password was changed recently.</li>
-              </ul>
-            </div>
+      <main class="content">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view" data-title="Dashboard">
+          <h2>Welcome back, <span class="js-first-name">Student</span></h2>
+          <div class="kpi-strip">
+            <article class="kpi"><h3>Semester GPA</h3><p id="kpi-gpa">-</p></article>
+            <article class="kpi"><h3>CGPA</h3><p id="kpi-cgpa">-</p></article>
+            <article class="kpi"><h3>Credits Earned</h3><p id="kpi-credits">-</p></article>
+            <article class="kpi"><h3>Standing</h3><p id="kpi-standing">-</p></article>
           </div>
+          <h3>Recent Activity</h3>
+          <ul id="recent-activity"></ul>
+        </section>
 
-          <!-- User menu -->
-          <div class="dropdown">
-            <button type="button" id="user-menu-btn" class="user-chip" aria-haspopup="true" aria-expanded="false">
-              <span class="avatar avatar-sm" id="topbar-avatar" aria-hidden="true">ST</span>
-              <span class="user-chip-name" id="topbar-user-name">Student</span>
-              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-            </button>
-            <div id="user-menu" class="dropdown-menu" hidden>
-              <a href="#personal-details" class="dropdown-item" data-nav="personal-details">Bio Data</a>
-              <a href="#reset-password" class="dropdown-item" data-nav="reset-password">Reset Password</a>
-              <button type="button" class="dropdown-item" id="user-menu-logout">Sign Out</button>
-            </div>
+        <!-- PERSONAL DETAILS VIEW -->
+        <section id="view-personal" class="view" data-title="Personal Details" hidden>
+          <h2>Personal Details</h2>
+          <dl class="details-list">
+            <dt>Full Name</dt><dd id="pd-name">-</dd>
+            <dt>Index Number</dt><dd id="pd-index">-</dd>
+            <dt>Email</dt><dd id="pd-email">-</dd>
+            <dt>Faculty</dt><dd id="pd-faculty">-</dd>
+            <dt>Programme</dt><dd id="pd-programme">-</dd>
+            <dt>Role</dt><dd id="pd-role">-</dd>
+          </dl>
+        </section>
+
+        <!-- TRANSCRIPT VIEW -->
+        <section id="view-transcript" class="view" data-title="Transcripts" hidden>
+          <h2>Statement of Results</h2>
+          <p><strong>GPA:</strong> <span id="tr-gpa">-</span> &nbsp;|&nbsp; <strong>CGPA:</strong> <span id="tr-cgpa">-</span></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Code</th>
+                  <th>Course</th>
+                  <th>Credits</th>
+                  <th>Grade</th>
+                  <th>Grade Point</th>
+                </tr>
+              </thead>
+              <tbody id="transcript-body"></tbody>
+            </table>
           </div>
-        </div>
-      </header>
+        </section>
 
-      <!-- CONTENT AREA: Atsra Joy's views (dashboard, roster, modals, drawer) go inside this <main> -->
-      <main id="content" class="content" tabindex="-1">
+        <!-- PAYMENTS VIEW -->
+        <section id="view-payments" class="view" data-title="Payments" hidden>
+          <h2>Payments &amp; Transactions</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Reference</th>
+                  <th>Description</th>
+                  <th>Amount (GHS)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- NOTIFICATIONS VIEW -->
+        <section id="view-notifications" class="view" data-title="Notifications" hidden>
+          <h2>Notifications</h2>
+          <button type="button" id="mark-all-read" class="btn btn-secondary">Mark all as read</button>
+          <ul id="notification-list"></ul>
+          <p id="notification-empty" class="empty-state" hidden>No unread notifications.</p>
+        </section>
+
+        <!-- STUDENT RECORDS VIEW (AUTHORITY ONLY) -->
+        <section id="view-students" class="view" data-title="Student Records" hidden>
+          <h2>Student Records</h2>
+          <p id="records-scope" class="hint"></p>
+          <div class="admin-toolbar">
+            <label for="records-search">Search students</label>
+            <input type="search" id="records-search" placeholder="Name, index, faculty, programme..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Index Number</th>
+                  <th>Faculty</th>
+                  <th>Programme</th>
+                  <th>Email</th>
+                </tr>
+              </thead>
+              <tbody id="student-records-body"></tbody>
+            </table>
+          </div>
+          <p id="records-empty" class="empty-state" hidden>No matching students found.</p>
+        </section>
+
+        <!-- ACADEMIC SUMMARY VIEW (AUTHORITY ONLY) -->
+        <section id="view-summary" class="view" data-title="Academic Summary" hidden>
+          <h2>Academic Summary</h2>
+          <p class="empty-state">Academic summary reports will appear here as data is loaded.</p>
+        </section>
+
+        <!-- ADMIN CONSOLE VIEW (AUTHORITY ONLY) -->
+        <section id="view-admin" class="view" data-title="Admin Console" hidden>
+          <div class="ac-wrap">
+            <header class="ac-header">
+              <div>
+                <h2>Admin Console</h2>
+                <p class="ac-subtitle">Manage registered accounts and track system audit logs</p>
+              </div>
+              <div class="admin-profile-pill">
+                <span class="status-dot"></span>
+                <span>Logged in as: <strong id="acLoggedInUser">Admin</strong></span>
+              </div>
+            </header>
+
+            <section class="ac-stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">Total Accounts</span>
+                <strong id="totalUsers" class="stat-value text-blue">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Active</span>
+                <strong id="activeUsers" class="stat-value text-green">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Suspended</span>
+                <strong id="suspendedUsers" class="stat-value text-red">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Staff / Admins</span>
+                <strong id="adminUsers" class="stat-value text-blue">0</strong>
+              </div>
+            </section>
+
+            <section class="ac-panel">
+              <div class="ac-panel-header">
+                <h3>Add New Registered User</h3>
+              </div>
+              <form id="addUserForm" class="add-user-form">
+                <div class="ac-form-group">
+                  <label for="newUserName">Full Name / Username</label>
+                  <input type="text" id="newUserName" class="form-input" placeholder="e.g., Kwame Mensah" required />
+                </div>
+                <div class="ac-form-group">
+                  <label for="newUserEmail">Email Address</label>
+                  <input type="email" id="newUserEmail" class="form-input" placeholder="e.g., kwame@htu.edu.gh" required />
+                </div>
+                <div class="ac-form-group">
+                  <label for="newUserRole">Initial Role</label>
+                  <select id="newUserRole" class="form-input">
+                    <option value="student">Student</option>
+                    <option value="records_officer">Records Officer</option>
+                    <option value="lecturer">Lecturer</option>
+                    <option value="hod">Head of Department</option>
+                    <option value="dean">Dean</option>
+                    <option value="superadmin">Superadmin</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-submit">+ Add User</button>
+              </form>
+            </section>
+
+            <section class="ac-panel">
+              <div class="ac-panel-header">
+                <h3>Registered Accounts</h3>
+                <input type="text" id="searchInput" class="search-box" placeholder="Search by name or email..." />
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Account Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="userTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ac-panel">
+              <div class="ac-panel-header">
+                <h3>Activity Audit Log</h3>
+                <button type="button" id="clearLogBtn" class="btn btn-secondary">Clear Log</button>
+              </div>
+              <ul id="auditLogList" class="audit-list"></ul>
+            </section>
+          </div>
+        </section>
       </main>
-
     </div>
   </div>
 
-  <!-- Toast + modal mount points (styled by Natlie, driven by JS) -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
-  <div id="modal-root"></div>
 
-  <script src="js/storage.js"></script>
-  <script src="js/main.js"></script>
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
