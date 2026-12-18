@@ -6,15 +6,19 @@
   <meta name="description" content="HTU Student Records - secure access to student records, payments, course registration and transcripts." />
   <title>HTU Student Records</title>
 
-  <link rel="stylesheet" href="tokens.css" />
-  <link rel="stylesheet" href="layout.css" />
-  <link rel="stylesheet" href="components.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
 </head>
 <body>
 
   <!-- AUTHENTICATION SCREEN -->
   <main id="auth" class="auth">
     <section class="auth-intro">
+      <p class="auth-eyebrow">HTU STUDENT PORTAL</p>
       <h1>HTU Student Records</h1>
       <p>View your personal details, academic standing, transcripts, fee payments, and notifications in one place.</p>
     </section>
@@ -25,16 +29,17 @@
         <!-- LOGIN FORM -->
         <form id="login-form" novalidate autocomplete="on">
           <h2>Sign In</h2>
+          <p class="auth-form-copy">Welcome back! Sign in to continue to your student portal.</p>
           <p id="login-msg" class="msg" role="alert" aria-live="polite" hidden></p>
 
           <div class="field">
             <label for="login-id">Index number / Username</label>
-            <input type="text" id="login-id" name="loginId" placeholder="e.g. 0325080364 or admin" autocomplete="username" required />
+            <input type="text" id="login-id" name="loginId" autocomplete="username" required />
           </div>
 
           <div class="field">
             <label for="login-password">Password</label>
-            <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <input type="password" id="login-password" name="password" autocomplete="current-password" required />
           </div>
 
           <div class="field field-check">
@@ -53,24 +58,25 @@
         <!-- REGISTER FORM -->
         <form id="register-form" novalidate autocomplete="off" hidden>
           <h2>Create Account</h2>
+          <p class="auth-form-copy">A few details and you’ll be ready to get started.</p>
           <p id="register-msg" class="msg" role="alert" aria-live="polite" hidden></p>
 
           <div class="field">
             <label for="reg-name">Full name</label>
-            <input type="text" id="reg-name" name="fullName" placeholder="Surname, Other names" required />
+            <input type="text" id="reg-name" name="fullName" required />
           </div>
 
           <div class="field">
             <label for="reg-index">HTU index number</label>
-            <input type="text" id="reg-index" name="indexNumber" placeholder="0325080364 or 01223456F" maxlength="10" required />
-            <p class="hint">10 digits, or 8 digits followed by 1 letter.</p>
+            <input type="text" id="reg-index" name="indexNumber" maxlength="10" required />
+            <p class="hint">Use 0325080 followed by a number from 000 to 100.</p>
             <p id="reg-index-error" class="field-error" hidden></p>
           </div>
 
           <div class="field">
-            <label for="reg-email">HTU Email</label>
+            <label for="reg-email">HTU Email (generated from index number)</label>
             <div class="input-group">
-              <input type="text" id="reg-email" name="email" placeholder="username" required />
+              <input type="text" id="reg-email" name="email" readonly />
               <span class="input-suffix">@htu.edu.gh</span>
             </div>
             <p id="reg-email-error" class="field-error" hidden></p>
@@ -92,12 +98,12 @@
 
           <div class="field">
             <label for="reg-password">Password</label>
-            <input type="password" id="reg-password" name="password" placeholder="Min. 8 chars (letter + number)" autocomplete="new-password" required />
+            <input type="password" id="reg-password" name="password" autocomplete="new-password" required />
           </div>
 
           <div class="field">
             <label for="reg-confirm">Confirm password</label>
-            <input type="password" id="reg-confirm" name="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
+            <input type="password" id="reg-confirm" name="confirmPassword" autocomplete="new-password" required />
             <p id="reg-confirm-error" class="field-error" hidden></p>
           </div>
 
@@ -142,6 +148,8 @@
             <li><button type="button" class="nav-link active" data-view="dashboard">Dashboard</button></li>
             <li><button type="button" class="nav-link" data-view="personal">Personal Details</button></li>
             <li><button type="button" class="nav-link" data-view="transcript">Transcripts</button></li>
+            <li id="nav-requests" hidden><button type="button" class="nav-link" data-view="requests"><span id="requests-nav-label">Applications</span></button></li>
+            <li id="nav-verification" hidden><button type="button" class="nav-link" data-view="verification">Verify Transcript</button></li>
             <li><button type="button" class="nav-link" data-view="payments">Payments</button></li>
             <li>
               <button type="button" class="nav-link" data-view="notifications">
@@ -154,6 +162,8 @@
           <ul class="nav-list">
             <li id="nav-student-records" hidden><button type="button" class="nav-link" data-view="students">Student Records</button></li>
             <li id="nav-academic-summary" hidden><button type="button" class="nav-link" data-view="summary">Academic Summary</button></li>
+            <li id="nav-grade-entry" hidden><button type="button" class="nav-link" data-view="grades">Grade Entry</button></li>
+            <li id="nav-results-approval" hidden><button type="button" class="nav-link" data-view="approvals">Results Approval</button></li>
             <li id="nav-admin" hidden><button type="button" class="nav-link" data-view="admin">Admin Console</button></li>
           </ul>
 
@@ -174,8 +184,25 @@
             <article class="kpi"><h3>Semester GPA</h3><p id="kpi-gpa">-</p></article>
             <article class="kpi"><h3>CGPA</h3><p id="kpi-cgpa">-</p></article>
             <article class="kpi"><h3>Credits Earned</h3><p id="kpi-credits">-</p></article>
+            <article class="kpi"><h3>Registered Credits</h3><p id="kpi-registered-credits">-</p></article>
+            <article class="kpi"><h3>Academic Level</h3><p id="kpi-level">-</p></article>
             <article class="kpi"><h3>Standing</h3><p id="kpi-standing">-</p></article>
+            <article class="kpi"><h3>Academic Status</h3><p id="kpi-status">-</p></article>
           </div>
+          <section class="service-panel">
+            <h3>Academic Services</h3>
+            <p class="hint">Published results are available as soon as they are released. Official transcripts require Registry approval.</p>
+            <p class="hint">Demonstration only: records and approvals are stored in this browser. Do not enter real student data.</p>
+            <div class="service-grid">
+              <button type="button" class="btn btn-secondary" id="view-current-semester-results">View semester results</button>
+              <button type="button" class="btn btn-secondary" id="view-complete-history">View complete academic history</button>
+              <button type="button" class="btn btn-secondary" id="download-student-transcript">Download student-copy transcript</button>
+              <button type="button" class="btn btn-secondary" id="download-registration-record">Download registration record</button>
+              <button type="button" class="btn btn-secondary" data-service-view="transcript">Request official transcript</button>
+              <button type="button" class="btn btn-secondary" data-service-view="transcript">Request result correction</button>
+              <button type="button" class="btn btn-secondary" data-service-view="requests">Track applications</button>
+            </div>
+          </section>
           <h3>Recent Activity</h3>
           <ul id="recent-activity"></ul>
         </section>
@@ -189,6 +216,8 @@
             <dt>Email</dt><dd id="pd-email">-</dd>
             <dt>Faculty</dt><dd id="pd-faculty">-</dd>
             <dt>Programme</dt><dd id="pd-programme">-</dd>
+            <dt>Current Level</dt><dd id="pd-level">-</dd>
+            <dt>Enrollment Status</dt><dd id="pd-status">-</dd>
             <dt>Role</dt><dd id="pd-role">-</dd>
           </dl>
         </section>
@@ -196,7 +225,15 @@
         <!-- TRANSCRIPT VIEW -->
         <section id="view-transcript" class="view" data-title="Transcripts" hidden>
           <h2>Statement of Results</h2>
-          <p><strong>GPA:</strong> <span id="tr-gpa">-</span> &nbsp;|&nbsp; <strong>CGPA:</strong> <span id="tr-cgpa">-</span></p>
+          <p class="hint">Student copy — unofficial. Only approved and published results appear here.</p>
+          <p><strong>Semester GPA:</strong> <span id="tr-gpa">-</span> &nbsp;|&nbsp; <strong>CGPA:</strong> <span id="tr-cgpa">-</span></p>
+          <div class="transcript-toolbar">
+            <label for="semester-filter">Semester results</label>
+            <select id="semester-filter" class="form-input">
+              <option value="all">Complete academic history</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="transcript-download">Download student copy</button>
+          </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -212,6 +249,166 @@
               <tbody id="transcript-body"></tbody>
             </table>
           </div>
+          <p id="transcript-empty" class="empty-state" hidden>No transcript records available yet.</p>
+
+          <section class="service-panel">
+            <h3>Request an official transcript</h3>
+            <p class="hint">The Finance Officer verifies external payment before the Registry reviews a transcript request. Approved digital copies download as printable HTML. Payment gateway integration, official QR codes, and secure online verification require a university backend.</p>
+            <form id="transcript-request-form" class="service-form">
+              <div class="ac-form-group">
+                <label for="transcript-delivery-type">Transcript type</label>
+                <select id="transcript-delivery-type" class="form-input" required>
+                  <option value="digital">Official digital transcript</option>
+                  <option value="physical">Official physical transcript</option>
+                </select>
+              </div>
+              <div class="ac-form-group" id="physical-address-group" hidden>
+                <label for="transcript-delivery-address">Delivery address</label>
+                <textarea id="transcript-delivery-address" class="form-input" rows="3"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit transcript request</button>
+            </form>
+          </section>
+
+          <section class="service-panel">
+            <h3>Request a result correction</h3>
+            <p class="hint">Submit a course and semester with a clear explanation. Academic Affairs will review and update the application status.</p>
+            <form id="correction-request-form" class="service-form">
+              <div class="ac-form-group">
+                <label for="correction-semester">Semester</label>
+                <select id="correction-semester" class="form-input" required></select>
+              </div>
+              <div class="ac-form-group">
+                <label for="correction-course">Course</label>
+                <select id="correction-course" class="form-input" required></select>
+              </div>
+              <div class="ac-form-group">
+                <label for="correction-reason">Reason for correction</label>
+                <textarea id="correction-reason" class="form-input" rows="4" minlength="12" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit correction request</button>
+            </form>
+          </section>
+        </section>
+
+        <!-- STUDENT APPLICATIONS / REGISTRY QUEUE -->
+        <section id="view-requests" class="view" data-title="Transcript Applications" hidden>
+          <h2 id="requests-heading">Transcript Applications</h2>
+          <p id="requests-description" class="hint">Track transcript requests and result correction applications.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Student</th>
+                  <th>Request</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Details</th>
+                  <th>Verification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="academic-requests-body"></tbody>
+            </table>
+          </div>
+          <p id="requests-empty" class="empty-state" hidden>No applications found.</p>
+        </section>
+
+        <!-- GRADE SUBMISSION AND APPROVAL -->
+        <section id="view-grades" class="view" data-title="Grade Entry" hidden>
+          <h2>Submit Student Results</h2>
+          <p class="hint">Lecturer submissions remain private until approved and published by an authorized academic officer.</p>
+          <form id="grade-submission-form" class="service-form">
+            <div class="ac-form-group">
+              <label for="grade-student">Student</label>
+              <select id="grade-student" class="form-input" required></select>
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-level">Academic level</label>
+              <select id="grade-level" class="form-input" required></select>
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-semester">Semester</label>
+              <select id="grade-semester" class="form-input" required>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+              </select>
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-course-code">Course code</label>
+              <input id="grade-course-code" class="form-input" maxlength="12" pattern="[A-Za-z0-9\-]{2,12}" required />
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-course-title">Course title</label>
+              <input id="grade-course-title" class="form-input" minlength="3" required />
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-course-credits">Credit hours</label>
+              <input id="grade-course-credits" class="form-input" type="number" min="1" max="10" step="1" required />
+            </div>
+            <div class="ac-form-group">
+              <label for="grade-value">Grade</label>
+              <select id="grade-value" class="form-input" required>
+                <option value="A|4.0">A</option>
+                <option value="A-|3.7">A-</option>
+                <option value="B+|3.5">B+</option>
+                <option value="B|3.0">B</option>
+                <option value="C+|2.5">C+</option>
+                <option value="C|2.0">C</option>
+                <option value="D|1.0">D</option>
+                <option value="F|0.0">F</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit for approval</button>
+          </form>
+        </section>
+
+        <section id="view-approvals" class="view" data-title="Results Approval" hidden>
+          <h2>Results Approval &amp; Publication</h2>
+          <p class="hint">Only approved and published results appear in student portals and transcripts.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Semester</th>
+                  <th>Course</th>
+                  <th>Grade</th>
+                  <th>Submitted by</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="grade-approvals-body"></tbody>
+            </table>
+          </div>
+          <p id="grade-approvals-empty" class="empty-state" hidden>No result submissions awaiting review.</p>
+        </section>
+
+        <!-- EXTERNAL VERIFICATION -->
+        <section id="view-verification" class="view" data-title="Verify Transcript" hidden>
+          <h2>Verify Official Transcript</h2>
+          <p class="hint">Enter the verification number printed on an issued digital transcript. This demonstration checks local sample records only.</p>
+          <form id="transcript-verification-form" class="service-form">
+            <div class="ac-form-group">
+              <label for="verification-number">Verification number</label>
+              <input id="verification-number" class="form-input" autocomplete="off" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Verify transcript</button>
+          </form>
+          <section id="verification-result" class="service-panel" aria-live="polite" hidden>
+            <h3 id="verification-result-heading">Verification result</h3>
+            <dl class="details-list">
+              <dt>Student</dt><dd id="verification-student">-</dd>
+              <dt>Programme</dt><dd id="verification-programme">-</dd>
+              <dt>Reference</dt><dd id="verification-reference">-</dd>
+              <dt>Issued</dt><dd id="verification-issued">-</dd>
+              <dt>Status</dt><dd id="verification-status">-</dd>
+            </dl>
+          </section>
+          <p id="verification-empty" class="empty-state" hidden>No issued transcript matches this verification number.</p>
         </section>
 
         <!-- PAYMENTS VIEW -->
@@ -231,6 +428,7 @@
               <tbody id="transactions-body"></tbody>
             </table>
           </div>
+          <p id="payments-empty" class="empty-state" hidden>No payment records available yet.</p>
         </section>
 
         <!-- NOTIFICATIONS VIEW -->
@@ -247,23 +445,66 @@
           <p id="records-scope" class="hint"></p>
           <div class="admin-toolbar">
             <label for="records-search">Search students</label>
-            <input type="search" id="records-search" placeholder="Name, index, faculty, programme..." />
+            <input type="search" id="records-search" />
           </div>
           <div class="table-wrap">
-            <table class="data-table">
+            <table id="student-records-table" class="data-table">
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Index Number</th>
-                  <th>Faculty</th>
+                  <th data-student-col="faculty">Faculty</th>
                   <th>Programme</th>
-                  <th>Email</th>
+                  <th data-student-col="email">Email</th>
+                  <th>Level</th>
+                  <th>Status</th>
+                  <th>Details</th>
                 </tr>
               </thead>
               <tbody id="student-records-body"></tbody>
             </table>
           </div>
           <p id="records-empty" class="empty-state" hidden>No matching students found.</p>
+
+          <section id="student-detail-panel" class="ac-panel" aria-live="polite" hidden>
+            <div class="ac-panel-header">
+              <h3 id="student-detail-name">Student details</h3>
+              <button type="button" id="student-detail-close" class="btn btn-secondary">Close</button>
+            </div>
+            <dl class="details-list">
+              <dt>Index Number</dt><dd id="student-detail-index">-</dd>
+              <dt>Programme</dt><dd id="student-detail-programme">-</dd>
+              <dt>Current Level</dt><dd id="student-detail-level">-</dd>
+              <dt>Enrollment Status</dt><dd id="student-detail-status">-</dd>
+              <dt id="student-detail-email-label">Email</dt><dd id="student-detail-email">-</dd>
+            </dl>
+            <p id="student-detail-restricted" class="msg msg-error" hidden>
+              Extended personal, transcript, and payment details require superadmin approval.
+            </p>
+            <div id="student-detail-extended">
+              <h4>Academic record</h4>
+              <p><strong>GPA:</strong> <span id="student-detail-gpa">-</span> &nbsp;|&nbsp; <strong>CGPA:</strong> <span id="student-detail-cgpa">-</span></p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Semester</th><th>Code</th><th>Course</th><th>Credits</th><th>Grade</th><th>Grade Point</th></tr>
+                  </thead>
+                  <tbody id="student-detail-transcript"></tbody>
+                </table>
+              </div>
+              <p id="student-detail-transcript-empty" class="empty-state" hidden>No transcript records available yet.</p>
+              <h4>Payments &amp; transactions</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Date</th><th>Reference</th><th>Description</th><th>Amount (GHS)</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="student-detail-payments"></tbody>
+                </table>
+              </div>
+              <p id="student-detail-payments-empty" class="empty-state" hidden>No payment records available yet.</p>
+            </div>
+          </section>
         </section>
 
         <!-- ACADEMIC SUMMARY VIEW (AUTHORITY ONLY) -->
@@ -305,6 +546,19 @@
               </div>
             </section>
 
+            <section id="lecturer-access-panel" class="ac-panel" hidden>
+              <div class="ac-panel-header">
+                <div>
+                  <h3>Lecturer student-record access</h3>
+                  <p class="hint">Grant or revoke extended access for all lecturer accounts.</p>
+                </div>
+              </div>
+              <label class="field-check">
+                <input type="checkbox" id="lecturer-detail-access" />
+                <span>Allow lecturers to view student email, transcripts, grades, and payment history</span>
+              </label>
+            </section>
+
             <section class="ac-panel">
               <div class="ac-panel-header">
                 <h3>Add New Registered User</h3>
@@ -312,11 +566,17 @@
               <form id="addUserForm" class="add-user-form">
                 <div class="ac-form-group">
                   <label for="newUserName">Full Name / Username</label>
-                  <input type="text" id="newUserName" class="form-input" placeholder="e.g., Kwame Mensah" required />
+                  <input type="text" id="newUserName" class="form-input" required />
+                </div>
+                <div class="ac-form-group">
+                  <label for="newUserPassword">Unique account password</label>
+                  <input type="password" id="newUserPassword" class="form-input" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="Use at least 8 characters, including a letter and a number." required />
+                  <p class="hint">Set a private sign-in password for this account. It is stored as a salted hash.</p>
                 </div>
                 <div class="ac-form-group">
                   <label for="newUserEmail">Email Address</label>
-                  <input type="email" id="newUserEmail" class="form-input" placeholder="e.g., kwame@htu.edu.gh" required />
+                  <input type="email" id="newUserEmail" class="form-input" required />
+                  <p id="newUserEmailHint" class="hint">Student email is generated from the assigned index number.</p>
                 </div>
                 <div class="ac-form-group">
                   <label for="newUserRole">Initial Role</label>
@@ -326,6 +586,12 @@
                     <option value="lecturer">Lecturer</option>
                     <option value="hod">Head of Department</option>
                     <option value="dean">Dean</option>
+                    <option value="academic_affairs_officer">Academic Affairs Officer</option>
+                    <option value="registrar">Registrar</option>
+                    <option value="vice_chancellor">Vice-Chancellor / Management</option>
+                    <option value="finance_officer">Finance Officer</option>
+                    <option value="alumni">Alumni</option>
+                    <option value="external_verifier">External Transcript Verifier</option>
                     <option value="superadmin">Superadmin</option>
                   </select>
                 </div>
@@ -336,7 +602,7 @@
             <section class="ac-panel">
               <div class="ac-panel-header">
                 <h3>Registered Accounts</h3>
-                <input type="text" id="searchInput" class="search-box" placeholder="Search by name or email..." />
+                <input type="text" id="searchInput" class="search-box" />
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -368,7 +634,7 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script src="storage.js"></script>
-  <script src="script.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/script.js"></script>
 </body>
 </html>

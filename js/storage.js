@@ -55,8 +55,33 @@
       return String(user.indexNumber).toLowerCase() === String(indexNumber).toLowerCase();
     });
     if (index === -1) return false;
+    const previousIndexNumber = String(users[index].indexNumber);
+    const nextIndexNumber = String(updates.indexNumber || previousIndexNumber);
+    const duplicate = users.some(function (user, userIndex) {
+      return userIndex !== index &&
+        String(user.indexNumber).toLowerCase() === nextIndexNumber.toLowerCase();
+    });
+    if (duplicate) return false;
+
     users[index] = Object.assign({}, users[index], updates);
-    return writeJson(USERS_KEY, users);
+    if (!writeJson(USERS_KEY, users)) return false;
+
+    if (nextIndexNumber !== previousIndexNumber) {
+      [sessionStorage, localStorage].forEach(function (storage) {
+        try {
+          const rawSession = storage.getItem(SESSION_KEY);
+          const session = rawSession ? JSON.parse(rawSession) : null;
+          if (session && String(session.indexNumber) === previousIndexNumber) {
+            session.indexNumber = nextIndexNumber;
+            storage.setItem(SESSION_KEY, JSON.stringify(session));
+          }
+        } catch (error) {
+          console.error("Could not update the stored session index:", error);
+        }
+      });
+    }
+
+    return true;
   }
 
   function deleteUser(indexNumber) {
@@ -77,6 +102,8 @@
         email: user.email,
         faculty: user.faculty,
         programme: user.programme,
+        level: user.level || null,
+        studentStatus: user.studentStatus || "",
         role: user.role,
         createdAt: user.createdAt
       };

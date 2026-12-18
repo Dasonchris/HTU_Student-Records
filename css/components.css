@@ -1,40 +1,63 @@
 .auth-card {
-  padding: 28px;
+  padding: clamp(26px, 4vw, 40px);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border: 1px solid rgba(215, 224, 232, 0.8);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(52, 48, 88, 0.12), 0 4px 12px rgba(52, 48, 88, 0.04);
 }
 
 .auth-card h2 {
-  margin-top: 0;
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.auth-form-copy {
+  margin: 8px 0 26px;
+  color: var(--color-muted);
+  font-size: 0.96rem;
 }
 
 .field {
   display: grid;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 19px;
 }
 
 .field label {
-  font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 .field input,
 .field select,
 .input-group {
   width: 100%;
-  min-height: 42px;
+  min-height: 50px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .field input,
 .field select {
-  padding: 9px 10px;
+  padding: 12px 14px;
+}
+
+.field input::placeholder {
+  color: #9aa5b2;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 4px rgba(11, 92, 146, 0.1);
 }
 
 .field input:focus,
@@ -48,13 +71,22 @@ a:focus-visible {
 .field-check {
   grid-template-columns: auto 1fr;
   align-items: center;
+  gap: 10px;
+  margin: 2px 0 22px;
 }
 
 .field-check input {
-  width: 16px;
-  height: 16px;
-  min-height: 16px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
   margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.field-check label {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .input-group {
@@ -119,20 +151,24 @@ a:focus-visible {
 }
 
 .btn {
-  min-height: 40px;
+  min-height: 48px;
   border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-weight: 700;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 800;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), #6475cf);
   color: #fff;
+  box-shadow: 0 8px 18px rgba(58, 91, 174, 0.2);
 }
 
 .btn-primary:hover {
   background: var(--color-primary-hover);
+  box-shadow: 0 10px 22px rgba(58, 91, 174, 0.25);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -147,17 +183,23 @@ a:focus-visible {
 }
 
 .switch {
-  margin: 18px 0 0;
+  margin: 24px 0 0;
   text-align: center;
   color: var(--color-muted);
+  font-size: 0.92rem;
 }
 
 .link-btn {
   border: 0;
-  padding: 0;
+  padding: 2px 3px;
   background: none;
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .menu-toggle {
@@ -260,6 +302,94 @@ a:focus-visible {
   font-weight: 700;
 }
 
+.service-panel {
+  margin: 22px 0;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.service-panel h3 {
+  margin-top: 0;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.service-grid .btn {
+  min-height: 48px;
+  text-align: left;
+}
+
+.service-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.service-form .ac-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-form label,
+.transcript-toolbar label {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.service-form .form-input,
+.transcript-toolbar .form-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.service-form textarea.form-input {
+  resize: vertical;
+}
+
+.service-form > button {
+  justify-self: start;
+}
+
+.transcript-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.transcript-toolbar .form-input {
+  width: auto;
+  min-width: 220px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .details-list {
   max-width: 600px;
   display: grid;
@@ -304,6 +434,42 @@ a:focus-visible {
 
 .empty-state {
   color: var(--color-muted);
+}
+
+#view-students #student-detail-panel {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+#view-students #student-detail-panel .ac-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#view-students #student-detail-panel .ac-panel-header h3 {
+  margin: 0;
+}
+
+#view-students #student-detail-panel .details-list {
+  max-width: none;
+  margin: 0 0 16px;
+}
+
+#view-students #student-detail-panel h4 {
+  margin: 20px 0 8px;
+}
+
+#view-students .record-detail-button {
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
 }
 
 .scrim {
@@ -589,6 +755,23 @@ a:focus-visible {
 }
 
 @media (max-width: 768px) {
+  .service-panel {
+    padding: 16px;
+  }
+
+  .service-form {
+    grid-template-columns: 1fr;
+  }
+
+  .transcript-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .transcript-toolbar .form-input {
+    width: 100%;
+  }
+
   #view-admin .add-user-form {
     grid-template-columns: 1fr;
   }
